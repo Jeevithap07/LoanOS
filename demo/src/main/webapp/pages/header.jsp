@@ -51,7 +51,7 @@
 
                     <c:when test="${sessionScope.loggedInUser.role == 'CUSTOMER'}">
                         <li class="nav-item">
-                            <a class="nav-link text-success" href="${pageContext.request.contextPath}/api/loan/apply">
+                            <a class="nav-link text-success" href="${pageContext.request.contextPath}/api/loan_application">
                                 <i class="bi bi-file-earmark-plus-fill me-1"></i> Apply for Loan
                             </a>
                         </li>

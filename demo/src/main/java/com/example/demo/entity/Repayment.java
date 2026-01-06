@@ -1,4 +1,4 @@
-package com.example.demo.model;
+package com.example.demo.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
@@ -21,10 +21,20 @@ public class Repayment {
     private LocalDate actualPaymentDate;
     private String transactionId;
     private String paymentMode;
-
+    @ManyToOne
+    @JoinColumn(name = "Application_ID") // Matches LoanApplication table
+    private LoanApplication loanApplication;
     public Repayment() {}
 
     // Getters and Setters
+
+    public LoanApplication getLoanApplication() {
+        return loanApplication;
+    }
+
+    public void setLoanApplication(LoanApplication loanApplication) {
+        this.loanApplication = loanApplication;
+    }
     public Integer getRepaymentId() { return repaymentId; }
     public void setRepaymentId(Integer repaymentId) { this.repaymentId = repaymentId; }
 

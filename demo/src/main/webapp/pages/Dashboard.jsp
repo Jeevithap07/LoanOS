@@ -6,6 +6,8 @@
 <html>
 <head>
     <title>Dashboard | LoanOS Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
         .dashboard-card { transition: transform 0.2s, box-shadow 0.2s; border: none; border-radius: 12px; height: 100%; }
         .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
@@ -34,43 +36,84 @@
 
     <div class="row g-4">
         <c:choose>
-            <%-- CUSTOMER VIEW (7 Layouts) --%>
+            <%-- CUSTOMER VIEW (8 Layouts) --%>
             <c:when test="${sessionScope.loggedInUser.role == 'CUSTOMER'}">
                 <div class="col-md-4"><div class="card dashboard-card shadow-sm border-top border-success border-4"><div class="card-body">
                     <div class="icon-box bg-success-subtle text-success"><i class="bi bi-file-earmark-plus fs-4"></i></div>
                     <h5 class="fw-bold">Apply for Loan</h5><p class="text-muted small">New Home, Vehicle, or Personal loans.</p>
-                    <a href="${pageContext.request.contextPath}/api/loan/apply" class="btn btn-success w-100 mt-2">Apply Now</a>
+                    <a href="${pageContext.request.contextPath}/api/loan_application" class="btn btn-success w-100 mt-2">Apply Now</a>
                 </div></div></div>
                 <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
                     <div class="icon-box bg-primary-subtle text-primary"><i class="bi bi-clock-history fs-4"></i></div>
                     <h5 class="fw-bold">My Applications</h5><p class="text-muted small">Check real-time status of pending loans.</p>
                     <a href="${pageContext.request.contextPath}/api/customer/status" class="btn btn-primary w-100 mt-2">View Status</a>
                 </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-info-subtle text-info"><i class="bi bi-calendar-check fs-4"></i></div>
-                    <h5 class="fw-bold">EMI Schedule</h5><p class="text-muted small">View upcoming repayment dates.</p>
-                    <a href="#" class="btn btn-outline-info w-100 mt-2">Schedule</a>
-                </div></div></div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card shadow-sm">
+                        <div class="card-body">
+                            <div class="icon-box bg-info-subtle text-info"><i class="bi bi-calendar-check fs-4"></i></div>
+                            <h5 class="fw-bold">EMI Schedule</h5>
+                            <p class="text-muted small">View upcoming repayment dates.</p>
+
+                            <a href="${pageContext.request.contextPath}/myLoans" class="btn btn-outline-info w-100 mt-2">
+                               Select Loan to View
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
                     <div class="icon-box bg-danger-subtle text-danger"><i class="bi bi-credit-card fs-4"></i></div>
                     <h5 class="fw-bold">Quick Pay</h5><p class="text-muted small">Make an immediate loan repayment.</p>
-                    <a href="#" class="btn btn-danger w-100 mt-2">Pay Now</a>
+                    <a href="${pageContext.request.contextPath}/api/loan/quickPayForm?loanId=${sessionScope.applicationId}" class="btn btn-danger w-100 mt-2 ${empty sessionScope.applicationId ? 'disabled' : ''}">Pay Now</a>
                 </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-warning-subtle text-warning"><i class="bi bi-file-text fs-4"></i></div>
-                    <h5 class="fw-bold">Documents</h5><p class="text-muted small">Upload KYC and Income statements.</p>
-                    <a href="#" class="btn btn-warning w-100 mt-2">Upload</a>
-                </div></div></div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card shadow-sm">
+                        <div class="card-body">
+                            <div class="icon-box bg-primary-subtle text-primary">
+                                <i class="bi bi-clock-history fs-4"></i>
+                            </div>
+                            <h5 class="fw-bold">Repayment History</h5>
+                            <p class="text-muted small">Track all your past successful payments.</p>
+
+                            <a href="${pageContext.request.contextPath}/api/loan/history?loanId=${sessionScope.applicationId}"
+                                                           class="btn btn-outline-primary w-100 mt-2 ${empty sessionScope.applicationId ? 'disabled' : ''}">
+                                                           View History
+                                                        </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card shadow-sm">
+                        <div class="card-body">
+                            <div class="icon-box bg-warning-subtle text-warning">
+                                <i class="bi bi-file-earmark-arrow-down fs-4"></i>
+                            </div>
+                            <h5 class="fw-bold">Repayment Summary</h5>
+                            <p class="text-muted small">Download your official payment statement.</p>
+                            <a href="${pageContext.request.contextPath}/api/loan/downloadPage?loanId=1"
+                               class="btn btn-warning w-100 mt-2">
+                               Download Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
                 <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
                     <div class="icon-box bg-dark-subtle text-dark"><i class="bi bi-shield-lock fs-4"></i></div>
                     <h5 class="fw-bold">Credit Score</h5><p class="text-muted small">View your latest system risk rating.</p>
                     <a href="#" class="btn btn-dark w-100 mt-2">Check Score</a>
                 </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-secondary-subtle text-secondary"><i class="bi bi-question-circle fs-4"></i></div>
-                    <h5 class="fw-bold">Help Desk</h5><p class="text-muted small">Raise support tickets for queries.</p>
-                    <a href="#" class="btn btn-secondary w-100 mt-2">Get Help</a>
-                </div></div></div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card shadow-sm">
+                        <div class="card-body">
+                            <div class="icon-box bg-secondary-subtle text-secondary">
+                                <i class="bi bi-question-circle fs-4"></i>
+                            </div>
+                            <h5 class="fw-bold">Help Desk</h5>
+                            <p class="text-muted small">Find quick solutions to your queries.</p>
+                            <a href="${pageContext.request.contextPath}/api/support/help" class="btn btn-secondary w-100 mt-2">Get Help</a>
+                        </div>
+                    </div>
+                </div>
             </c:when>
 
             <%-- LOAN OFFICER VIEW (7 Layouts) --%>
