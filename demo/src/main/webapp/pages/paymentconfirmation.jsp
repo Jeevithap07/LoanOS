@@ -24,6 +24,13 @@
             <h2 class="fw-bold mb-2">Payment Successful!</h2>
             <p class="text-muted mb-4">Your repayment has been processed and updated in our records.</p>
 
+            <c:if test="${isLoanClosed}">
+                <div class="alert alert-success border-0 shadow-sm mb-4 text-start" style="border-left: 5px solid #198754;">
+                    <i class="bi bi-trophy-fill me-2 text-success"></i>
+                    <strong>Loan Fully Repaid!</strong> This was your final installment. Your loan account has been marked as <strong>CLOSED</strong>.
+                </div>
+            </c:if>
+
             <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px;">
                 <div class="card-body p-4 text-start">
                     <h5 class="fw-bold mb-3 border-bottom pb-2">Transaction Details</h5>
@@ -43,7 +50,14 @@
                         </div>
                         <div class="d-flex justify-content-between">
                             <span class="text-muted">Status:</span>
-                            <span class="badge bg-success">COMPLETED</span>
+                            <c:choose>
+                                <c:when test="${isLoanClosed}">
+                                    <span class="badge bg-dark">LOAN CLOSED</span>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="badge bg-success">COMPLETED</span>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </div>
                 </div>
@@ -53,7 +67,7 @@
                 <a href="${pageContext.request.contextPath}/api/dashboard" class="btn btn-secondary">
                     <i class="bi bi-arrow-left"></i> Back to Dashboard
                 </a>
-                <button onclick="window.print()" class="btn btn-outline-secondary btn-lg px-4">
+                <button onclick="window.print()" class="btn btn-outline-secondary px-4">
                     <i class="bi bi-printer me-2"></i>Print Receipt
                 </button>
             </div>

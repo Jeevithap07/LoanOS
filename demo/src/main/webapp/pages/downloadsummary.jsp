@@ -1,13 +1,20 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ include file="header.jsp" %>
-
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Export Payments | LoanOS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+</head>
+<body class="bg-light">
 
 <div class="container py-5">
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3">
-            <h4 class="mb-0 fw-bold"><i class="bi bi-file-earmark-check me-2 text-success"></i>Select Payments to Export</h4>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Select Payments for PDF Export</h4>
         </div>
         <div class="card-body">
             <div class="row g-3 mb-4 p-3 bg-light rounded-3 border">
@@ -18,23 +25,20 @@
                         <option value="asc">Oldest to Newest</option>
                     </select>
                 </div>
-
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-secondary">Filter By</label>
+                    <label class="form-label small fw-bold text-secondary">Filter Column</label>
                     <select id="columnSelector" class="form-select">
                         <option value="all">All Columns</option>
                         <option value="1">Date Paid</option>
-                        <option value="2">Loan ID</option>
                         <option value="4">Payment Mode</option>
                         <option value="5">Transaction ID</option>
                     </select>
                 </div>
-
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold text-secondary">Type to Search</label>
+                    <label class="form-label small fw-bold text-secondary">Search Details</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-                        <input type="text" id="customSearchInput" class="form-control" placeholder="Start typing...">
+                        <input type="text" id="customSearchInput" class="form-control" placeholder="Search by ID or Date...">
                     </div>
                 </div>
             </div>
@@ -57,22 +61,26 @@
                     <tbody>
                         <c:forEach items="${historyList}" var="item">
                             <tr>
-                                <td><input type="checkbox" name="selectedIds" value="${item.repaymentId}" class="payment-check"></td>
+                                <td>
+                                    <input type="checkbox" name="selectedIds" value="${item.repaymentId}" class="payment-check">
+                                </td>
                                 <td>${item.actualPaymentDate}</td>
                                 <td>${item.loanId}</td>
-                                <td class="fw-bold">Rs. ${item.emiAmount}</td>
-                                <td><span class="badge border text-dark">${item.paymentMode}</span></td>
-                                <td class="text-muted small">${item.transactionId}</td>
+                                <td class="fw-bold text-success">₹<fmt:formatNumber value="${item.emiAmount}" minFractionDigits="2"/></td>
+                                <td><span class="badge border text-dark text-uppercase">${item.paymentMode}</span></td>
+                                <td class="text-muted small font-monospace">${item.transactionId}</td>
                                 <td><span class="badge bg-success">PAID</span></td>
                             </tr>
                         </c:forEach>
                     </tbody>
                 </table>
 
-                <div class="d-flex justify-content-between mt-4">
-                    <a href="${pageContext.request.contextPath}/api/dashboard" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-success px-5">
-                        <i class="bi bi-download me-2"></i> Download Selected
+                <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                    <a href="${pageContext.request.contextPath}/api/loan/myLoans?view=${viewMode}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Loan List
+                    </a>
+                    <button type="submit" class="btn btn-danger px-5 shadow-sm">
+                        <i class="bi bi-file-pdf me-2"></i> Generate PDF Statement
                     </button>
                 </div>
             </form>
@@ -86,43 +94,44 @@
 
 <script>
 $(document).ready(function() {
-    // Initialize DataTable
+    // 1. Initialize DataTable
     const table = $('#repaymentTable').DataTable({
-        "dom": 'rtip', // Hides the default search box
-        "order": [[1, "desc"]], // Default: Newest to Oldest
+        "dom": 'rtip',
+        "order": [[1, "desc"]],
         "pageLength": 10,
-        "columnDefs": [{ "orderable": false, "targets": 0 }]
+        "columnDefs": [{ "orderable": false, "targets": 0 }] // Disable sorting on checkbox column
     });
 
-    // 1. Sort Order Filter
+    // 2. Custom Filters logic
     $('#sortOrder').on('change', function() {
-        const val = $(this).val();
-        table.order([1, val]).draw();
+        table.order([1, $(this).val()]).draw();
     });
 
-    // 2. Custom Search Logic
     $('#customSearchInput').on('keyup', function() {
-        const columnIndex = $('#columnSelector').val();
-        const searchValue = this.value;
-
-        if (columnIndex === 'all') {
-            // Global search
-            table.search(searchValue).draw();
+        const colIdx = $('#columnSelector').val();
+        if (colIdx === 'all') {
+            table.search(this.value).draw();
         } else {
-            // Clear global search and filter specific column
-            table.search('').column(columnIndex).search(searchValue).draw();
+            table.column(colIdx).search(this.value).draw();
         }
     });
 
-    // Reset search if the column selector changes
-    $('#columnSelector').on('change', function() {
-        $('#customSearchInput').val('').trigger('keyup');
+    // 3. FIXED: Select All logic (Targets only visible/filtered rows)
+    $('#selectAll').on('change', function() {
+        const isChecked = this.checked;
+        // Select only rows currently visible in the table based on current search
+        const rows = table.rows({ 'search': 'applied' }).nodes();
+        $('input.payment-check', rows).prop('checked', isChecked);
     });
 
-    // 3. Select All logic (keeps current filtered view in mind)
-    $('#selectAll').on('change', function() {
-        const rows = table.rows({ 'search': 'applied' }).nodes();
-        $('input[type="checkbox"]', rows).prop('checked', this.checked);
+    // Handle form submission to ensure at least one item is selected
+    $('#exportForm').on('submit', function(e) {
+        if ($('.payment-check:checked').length === 0) {
+            alert('Please select at least one record to export.');
+            e.preventDefault();
+        }
     });
 });
 </script>
+</body>
+</html>

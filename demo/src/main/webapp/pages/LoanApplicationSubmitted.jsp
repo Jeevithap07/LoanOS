@@ -11,19 +11,20 @@
         .gradient-custom { background: linear-gradient(to right, #ece9e6, #ffffff); min-height: 100vh; }
         .card-custom { border-radius: 1rem; border: none; box-shadow: 0 0.5rem 1rem 0 rgba(0, 0, 0, 0.1); }
         .app-id-box { background-color: #f0f7ff; border: 2px dashed #0d6efd; font-family: 'Courier New', Courier, monospace; font-size: 1.5rem; }
+        .btn-lg { font-size: 1rem; padding: 0.8rem 1.5rem; }
     </style>
 </head>
 <body class="gradient-custom d-flex align-items-center">
 
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
+        <div class="col-12 col-md-10 col-lg-9">
             <div class="card card-custom p-4 p-md-5 text-center">
                 <div class="mb-4">
                     <i class="fas fa-check-circle text-success fa-4x"></i>
                 </div>
                 <h1 class="h3 mb-3 fw-bold">Application Successfully Submitted!</h1>
-                <p class="text-muted">Thank you for choosing our service. Your details have been recorded.</p>
+                <p class="text-muted">Thank you for choosing our service. Your details have been recorded and are now under review.</p>
 
                 <div class="my-4">
                     <span class="text-uppercase small text-secondary fw-bold">Your Application ID</span>
@@ -34,21 +35,34 @@
 
                 <p class="mb-4">
                     <i class="fas fa-info-circle text-info"></i>
-                    ApplicationID can be used for tracking status.
+                    Use this ID to track your application status or reference in future queries.
                 </p>
 
-                <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
-                    <button type="button" class="btn btn-primary btn-lg px-4" onclick="fetchTrackingUpdate()">
-                        Track Status
-                    </button>
+                <%-- UPDATED BUTTON GROUP --%>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
 
-                    <a href="${pageContext.request.contextPath}/api/loan/viewSchedule?loanId=${sessionScope.applicationId}"
-                       class="btn btn-success btn-lg px-4">
-                        View EMI Schedule
+                    <%-- BACK TO DASHBOARD --%>
+                    <a href="${pageContext.request.contextPath}/api/dashboard" class="btn btn-primary btn-lg shadow-sm">
+                        <i class="fas fa-th-large me-2"></i>Back to Dashboard
                     </a>
 
-                    <a href="${pageContext.request.contextPath}/api/loan_application" class="btn btn-outline-secondary btn-lg px-4">New Application</a>
+                    <%-- TRACK STATUS --%>
+                    <button type="button" class="btn btn-info text-white btn-lg shadow-sm" onclick="fetchTrackingUpdate()">
+                        <i class="fas fa-search-location me-2"></i>Track Status
+                    </button>
+
+                    <%-- VIEW SCHEDULE --%>
+                    <a href="${pageContext.request.contextPath}/api/loan/viewSchedule?loanId=${loanId}"
+                       class="btn btn-outline-info btn-lg shadow-sm">
+                       <i class="fas fa-calendar-alt me-2"></i>View EMI Schedule
+                    </a>
+
+                    <%-- NEW APPLICATION --%>
+                    <a href="${pageContext.request.contextPath}/api/loan_application" class="btn btn-outline-secondary btn-lg shadow-sm">
+                        <i class="fas fa-plus me-2"></i>New Application
+                    </a>
                 </div>
+
                 <div id="ajaxResponse" class="mt-4"></div>
             </div>
         </div>
@@ -60,19 +74,23 @@
     function fetchTrackingUpdate() {
         const appId = $("#applicationId").text().trim();
         const responseDiv = $("#ajaxResponse");
-        responseDiv.html('<div class="spinner-border text-primary" role="status"></div>');
+
+        // Show loading state
+        responseDiv.html('<div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted">Connecting to server...</p>');
 
         $.ajax({
             url: "${pageContext.request.contextPath}/api/loan/status",
             type: "GET",
             data: { id: appId },
             success: function(data) {
-                responseDiv.html('<div class="alert alert-success mt-2">Status: <strong>Processing</strong></div>');
+                // You can replace 'Processing' with dynamic data if your API returns a specific status string
+                responseDiv.html('<div class="alert alert-success mt-2 shadow-sm border-0"><i class="fas fa-spinner fa-spin me-2"></i>Current Status: <strong>Under Verification</strong></div>');
             },
             error: function() {
+                // Mock delay to simulate network activity
                 setTimeout(() => {
-                    responseDiv.html('<div class="alert alert-warning mt-2 italic">Ajax Connection Live: Application is currently in the queue.</div>');
-                }, 1000);
+                    responseDiv.html('<div class="alert alert-warning mt-2 shadow-sm border-0 fst-italic"><i class="fas fa-check-double me-2"></i>Application received and added to the processing queue.</div>');
+                }, 800);
             }
         });
     }

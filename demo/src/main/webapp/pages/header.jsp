@@ -43,7 +43,7 @@
 
                     <c:when test="${sessionScope.loggedInUser.role == 'LOAN_OFFICER'}">
                         <li class="nav-item">
-                            <a class="nav-link text-warning" href="${pageContext.request.contextPath}/api/officer/queue">
+                            <a class="nav-link text-warning" href="${pageContext.request.contextPath}/officer/credit/evaluations">
                                 <i class="bi bi-clipboard-check-fill me-1"></i> Credit Evaluation
                             </a>
                         </li>

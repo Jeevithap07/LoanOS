@@ -9,19 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
-        .payment-card {
-            border-radius: 15px;
-            overflow: hidden;
-            border: none;
-        }
-        .form-label {
-            font-size: 0.9rem;
-            color: #555;
-            margin-bottom: 0.5rem;
-        }
-        .bg-gradient-primary {
-            background: linear-gradient(45deg, #0d6efd, #0043a8);
-        }
+        .payment-card { border-radius: 15px; overflow: hidden; border: none; }
+        .bg-gradient-primary { background: linear-gradient(45deg, #0d6efd, #0043a8); }
     </style>
 </head>
 <body class="bg-light">
@@ -29,7 +18,6 @@
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
-
             <div class="card shadow-lg payment-card">
                 <div class="card-header bg-gradient-primary text-white text-center py-4">
                     <i class="bi bi-shield-lock-fill fs-1 mb-2"></i>
@@ -38,26 +26,15 @@
                 </div>
 
                 <div class="card-body p-4">
-                    <form action="${pageContext.request.contextPath}/api/loan/processPayment" method="POST">
+                    <form id="paymentForm" action="${pageContext.request.contextPath}/api/loan/processPayment" method="POST">
                         <input type="hidden" name="loanId" value="${loanId}">
+                        <input type="hidden" name="repaymentId" value="${repaymentId}">
 
                         <div class="mb-4">
-                            <label class="form-label fw-bold text-uppercase small">Payment Type</label>
-                            <div class="card bg-light border-0">
-                                <div class="card-body py-2">
-                                    <div class="form-check mb-2">
-                                        <input class="form-check-input" type="radio" name="payType" id="fullPay" value="FULL" checked onclick="toggleAmount(false)">
-                                        <label class="form-check-label fw-semibold" for="fullPay">
-                                            Full EMI Amount (Rs. <fmt:formatNumber value="${emiAmount}" minFractionDigits="2"/>)
-                                        </label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="payType" id="partialPay" value="PARTIAL" onclick="toggleAmount(true)">
-                                        <label class="form-check-label fw-semibold" for="partialPay">
-                                            Partial Repayment
-                                        </label>
-                                    </div>
-                                </div>
+                            <label class="form-label fw-bold text-uppercase small">Payment Details</label>
+                            <div class="card bg-light border-0 p-3">
+                                <p class="mb-1">Installment for Loan ID: <strong>${loanId}</strong></p>
+                                <p class="mb-0">EMI Amount: <strong>₹<fmt:formatNumber value="${emiAmount}" minFractionDigits="2"/></strong></p>
                             </div>
                         </div>
 
@@ -69,9 +46,6 @@
                                        class="form-control border-start-0 fw-bold text-primary"
                                        value="${emiAmount}" readonly required>
                             </div>
-                            <div id="amountHelp" class="form-text text-info" style="display: none;">
-                                <i class="bi bi-info-circle me-1"></i> You can now edit the amount above.
-                            </div>
                         </div>
 
                         <div class="mb-4">
@@ -80,7 +54,6 @@
                                 <option value="UPI" selected>UPI (GPay, PhonePe, Paytm)</option>
                                 <option value="NET_BANKING">Net Banking</option>
                                 <option value="DEBIT_CARD">Debit / Credit Card</option>
-                                <option value="WALLET">Digital Wallet</option>
                             </select>
                         </div>
 
@@ -88,59 +61,63 @@
                             <button type="submit" class="btn btn-primary btn-lg shadow-sm py-3 fw-bold">
                                 Confirm & Pay Now
                             </button>
-                            <a href="${pageContext.request.contextPath}/api/loan/schedule?loanId=${loanId}"
+                            <a href="${pageContext.request.contextPath}/api/loan/viewSchedule?loanId=${loanId}"
                                class="btn btn-link text-decoration-none text-muted small mt-2">
                                 <i class="bi bi-arrow-left me-1"></i> Back to Schedule
                             </a>
                         </div>
                     </form>
                 </div>
-
-                <div class="card-footer bg-white border-0 text-center pb-4">
-                    <div class="d-flex justify-content-center align-items-center gap-3 opacity-50">
-                        <i class="bi bi-pci-card fs-4"></i>
-                        <i class="bi bi-shield-check fs-4"></i>
-                        <i class="bi bi-lock-fill fs-4"></i>
-                    </div>
-                    <p class="text-muted extra-small mt-2 mb-0" style="font-size: 0.75rem;">
-                        Your transaction is secured with 256-bit SSL encryption.
-                    </p>
-                </div>
             </div>
-
         </div>
     </div>
 </div>
 
-<script>
-    /**
-     * Logic to handle the toggle between Full and Partial payments
-     */
-    function toggleAmount(isPartial) {
-        const amountField = document.getElementById('displayAmount');
-        const helpText = document.getElementById('amountHelp');
-        const originalEmi = "${emiAmount}";
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-        if (isPartial) {
-            // Enable editing for partial payments
-            amountField.readOnly = false;
-            amountField.classList.remove('text-primary');
-            amountField.classList.add('border-primary');
-            amountField.value = ""; // Clear for user input
-            amountField.placeholder = "Enter custom amount";
-            amountField.focus();
-            helpText.style.display = "block";
-        } else {
-            // Revert to fixed EMI amount
-            amountField.readOnly = true;
-            amountField.classList.add('text-primary');
-            amountField.classList.remove('border-primary');
-            amountField.value = originalEmi;
-            helpText.style.display = "none";
-        }
-    }
+<script>
+    document.getElementById("paymentForm").addEventListener("submit", function(event) {
+        event.preventDefault(); // Stop standard form redirect
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const submitBtn = form.querySelector('button[type="submit"]');
+
+        // Visual feedback
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new URLSearchParams(formData),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        })
+        .then(async response => {
+            if (response.ok) {
+                // Success: Manually redirect to confirmation page
+                // We simulate the success flow since the controller returns a JSP string
+                window.location.href = "${pageContext.request.contextPath}/api/loan/myLoans?view=history";
+            } else {
+                // Error: Parse the JSON from GlobalExceptionHandler
+                const errorData = await response.json();
+
+                // Show CUSTOMER FRIENDLY POPUP
+                alert("⚠️ " + (errorData.title || "Payment Issue") + "\n\n" + errorData.message);
+
+                // Reset button
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Confirm & Pay Now';
+            }
+        })
+        .catch(error => {
+            alert("⚠️ Connection Error\n\nWe couldn't reach our payment servers. Please check your internet connection and try again.");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Confirm & Pay Now';
+        });
+    });
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

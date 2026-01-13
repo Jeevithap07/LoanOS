@@ -3,198 +3,281 @@
 <%@ include file="header.jsp" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Dashboard | LoanOS Portal</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard | LoanOS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
-        .dashboard-card { transition: transform 0.2s, box-shadow 0.2s; border: none; border-radius: 12px; height: 100%; }
-        .dashboard-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
-        .welcome-section { background: #ffffff; border-left: 5px solid #0d6efd; padding: 2rem; }
-        .icon-box { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 10px; margin-bottom: 1rem; }
+        :root {
+            --brand-primary: #1a73e8; /* Modern Professional Blue */
+            --brand-dark: #202124;
+            --brand-gray: #5f6368;
+            --bg-canvas: #f1f3f4;
+            --card-radius: 12px;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--brand-dark);
+        }
+
+        .welcome-section {
+            background: #ffffff;
+            border-radius: var(--card-radius);
+            padding: 2.5rem;
+            border: 1px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: var(--brand-primary);
+        }
+
+        .module-header {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--brand-gray);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1.5rem;
+        }
+
+        .dashboard-card {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: var(--card-radius);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border-color: var(--brand-primary);
+        }
+
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            background-color: rgba(26, 115, 232, 0.08);
+            color: var(--brand-primary);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .description-text {
+            font-size: 0.88rem;
+            color: var(--brand-gray);
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .btn-portal {
+            background-color: #ffffff;
+            color: var(--brand-primary);
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.6rem;
+            transition: all 0.2s;
+        }
+
+        .btn-portal:hover {
+            background-color: var(--brand-primary);
+            color: #ffffff;
+            border-color: var(--brand-primary);
+        }
+
+        .role-badge {
+            background: rgba(26, 115, 232, 0.1);
+            color: var(--brand-primary);
+            font-weight: 600;
+            border: 1px solid rgba(26, 115, 232, 0.2);
+            border-radius: 6px;
+            padding: 0.4rem 1rem;
+        }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container py-4">
-    <div class="welcome-section shadow-sm rounded-3 mb-5">
+<div class="container py-5">
+    <div class="welcome-section shadow-sm mb-5">
         <div class="row align-items-center">
-            <div class="col-md-8">
-                <h2 class="fw-bold text-dark mb-1">Hello, ${sessionScope.loggedInUser.userName}!</h2>
-                <p class="text-muted mb-0">Manage your loans and account settings in real-time.</p>
+            <div class="col-md-9">
+                <h2 class="fw-bold mb-2">Workspace Dashboard</h2>
+                <p class="mb-0 text-secondary">
+                    Logged in as <strong>${sessionScope.loggedInUser.userName}</strong>. Access your loan portfolio and management tools below.
+                </p>
             </div>
-            <div class="col-md-4 text-md-end mt-3 mt-md-0">
-                <span class="badge bg-primary px-3 py-2 fs-6 shadow-sm">
-                    <i class="bi bi-person-badge me-2"></i>Portal: ${sessionScope.loggedInUser.role}
+            <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                <span class="role-badge">
+                    <i class="bi bi-shield-check me-2"></i>${sessionScope.loggedInUser.role}
                 </span>
             </div>
         </div>
     </div>
 
-    <h4 class="mb-4 fw-bold text-secondary text-uppercase small" style="letter-spacing: 1px;">Workspace Modules</h4>
+    <h4 class="module-header">Available Modules</h4>
 
     <div class="row g-4">
         <c:choose>
-            <%-- CUSTOMER VIEW (8 Layouts) --%>
+            <%-- CUSTOMER VIEW --%>
             <c:when test="${sessionScope.loggedInUser.role == 'CUSTOMER'}">
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm border-top border-success border-4"><div class="card-body">
-                    <div class="icon-box bg-success-subtle text-success"><i class="bi bi-file-earmark-plus fs-4"></i></div>
-                    <h5 class="fw-bold">Apply for Loan</h5><p class="text-muted small">New Home, Vehicle, or Personal loans.</p>
-                    <a href="${pageContext.request.contextPath}/api/loan_application" class="btn btn-success w-100 mt-2">Apply Now</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-primary-subtle text-primary"><i class="bi bi-clock-history fs-4"></i></div>
-                    <h5 class="fw-bold">My Applications</h5><p class="text-muted small">Check real-time status of pending loans.</p>
-                    <a href="${pageContext.request.contextPath}/api/customer/status" class="btn btn-primary w-100 mt-2">View Status</a>
-                </div></div></div>
                 <div class="col-md-4">
-                    <div class="card dashboard-card shadow-sm">
-                        <div class="card-body">
-                            <div class="icon-box bg-info-subtle text-info"><i class="bi bi-calendar-check fs-4"></i></div>
-                            <h5 class="fw-bold">EMI Schedule</h5>
-                            <p class="text-muted small">View upcoming repayment dates.</p>
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-plus-square-fill fs-4"></i></div>
+                        <h5 class="card-title">New Application</h5>
+                        <p class="description-text">Initiate a formal request for Personal, Home, or Vehicle financing.</p>
+                        <a href="${pageContext.request.contextPath}/api/loan_application" class="btn btn-portal w-100">Start Application</a>
+                    </div>
+                </div>
 
-                            <a href="${pageContext.request.contextPath}/myLoans" class="btn btn-outline-info w-100 mt-2">
-                               Select Loan to View
-                            </a>
-                        </div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-pencil-square fs-4"></i></div>
+                        <h5 class="card-title">Application Correction</h5>
+                        <p class="description-text">Review and resubmit details for applications marked for clarification.</p>
+                        <a href="${pageContext.request.contextPath}/api/application/edit" class="btn btn-portal w-100">Modify Records</a>
                     </div>
                 </div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-danger-subtle text-danger"><i class="bi bi-credit-card fs-4"></i></div>
-                    <h5 class="fw-bold">Quick Pay</h5><p class="text-muted small">Make an immediate loan repayment.</p>
-                    <a href="${pageContext.request.contextPath}/api/loan/quickPayForm?loanId=${sessionScope.applicationId}" class="btn btn-danger w-100 mt-2 ${empty sessionScope.applicationId ? 'disabled' : ''}">Pay Now</a>
-                </div></div></div>
-                <div class="col-md-4">
-                    <div class="card dashboard-card shadow-sm">
-                        <div class="card-body">
-                            <div class="icon-box bg-primary-subtle text-primary">
-                                <i class="bi bi-clock-history fs-4"></i>
-                            </div>
-                            <h5 class="fw-bold">Repayment History</h5>
-                            <p class="text-muted small">Track all your past successful payments.</p>
 
-                            <a href="${pageContext.request.contextPath}/api/loan/history?loanId=${sessionScope.applicationId}"
-                                                           class="btn btn-outline-primary w-100 mt-2 ${empty sessionScope.applicationId ? 'disabled' : ''}">
-                                                           View History
-                                                        </a>
-                        </div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-activity fs-4"></i></div>
+                        <h5 class="card-title">Portfolio Tracking</h5>
+                        <p class="description-text">Monitor the verification status and lifecycle of your active requests.</p>
+                        <a href="${pageContext.request.contextPath}/api/customer/status" class="btn btn-portal w-100">View Status</a>
                     </div>
                 </div>
+
                 <div class="col-md-4">
-                    <div class="card dashboard-card shadow-sm">
-                        <div class="card-body">
-                            <div class="icon-box bg-warning-subtle text-warning">
-                                <i class="bi bi-file-earmark-arrow-down fs-4"></i>
-                            </div>
-                            <h5 class="fw-bold">Repayment Summary</h5>
-                            <p class="text-muted small">Download your official payment statement.</p>
-                            <a href="${pageContext.request.contextPath}/api/loan/downloadPage?loanId=1"
-                               class="btn btn-warning w-100 mt-2">
-                               Download Now
-                            </a>
-                        </div>
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-calendar3 fs-4"></i></div>
+                        <h5 class="card-title">Repayment Calendar</h5>
+                        <p class="description-text">Consult your upcoming installment timeline and amortization details.</p>
+                        <a href="${pageContext.request.contextPath}/api/loan/myLoans?view=schedule" class="btn btn-portal w-100">Open Schedule</a>
                     </div>
                 </div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-dark-subtle text-dark"><i class="bi bi-shield-lock fs-4"></i></div>
-                    <h5 class="fw-bold">Credit Score</h5><p class="text-muted small">View your latest system risk rating.</p>
-                    <a href="#" class="btn btn-dark w-100 mt-2">Check Score</a>
-                </div></div></div>
+
                 <div class="col-md-4">
-                    <div class="card dashboard-card shadow-sm">
-                        <div class="card-body">
-                            <div class="icon-box bg-secondary-subtle text-secondary">
-                                <i class="bi bi-question-circle fs-4"></i>
-                            </div>
-                            <h5 class="fw-bold">Help Desk</h5>
-                            <p class="text-muted small">Find quick solutions to your queries.</p>
-                            <a href="${pageContext.request.contextPath}/api/support/help" class="btn btn-secondary w-100 mt-2">Get Help</a>
-                        </div>
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-file-earmark-check fs-4"></i></div>
+                        <h5 class="card-title">Payment Ledger</h5>
+                        <p class="description-text">Audit the full history of successful installments and processed payments.</p>
+                        <a href="${pageContext.request.contextPath}/api/loan/myLoans?view=history" class="btn btn-portal w-100">View Ledger</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-download fs-4"></i></div>
+                        <h5 class="card-title">Account Statements</h5>
+                        <p class="description-text">Generate official PDF certificates and loan summary documents.</p>
+                        <a href="${pageContext.request.contextPath}/api/loan/myLoans?view=summary" class="btn btn-portal w-100">Download PDF</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-graph-up-arrow fs-4"></i></div>
+                        <h5 class="card-title">Credit Insights</h5>
+                        <p class="description-text">Analyze your internal creditworthiness and system-generated risk score.</p>
+                        <a href="${pageContext.request.contextPath}/officer/credit/my-score" class="btn btn-portal w-100">Check Rating</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-info-circle fs-4"></i></div>
+                        <h5 class="card-title">Knowledge Base</h5>
+                        <p class="description-text">Resolve inquiries through our support portal and documentation.</p>
+                        <a href="${pageContext.request.contextPath}/api/loan/support/help" class="btn btn-portal w-100">Support Center</a>
                     </div>
                 </div>
             </c:when>
 
-            <%-- LOAN OFFICER VIEW (7 Layouts) --%>
+            <%-- LOAN OFFICER VIEW --%>
             <c:when test="${sessionScope.loggedInUser.role == 'LOAN_OFFICER'}">
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm border-top border-warning border-4"><div class="card-body">
-                    <div class="icon-box bg-warning-subtle text-warning"><i class="bi bi-clipboard-check fs-4"></i></div>
-                    <h5 class="fw-bold">Credit Queue</h5><p class="text-muted small">Risk scoring for new applicants.</p>
-                    <a href="${pageContext.request.contextPath}/api/officer/queue" class="btn btn-warning w-100 mt-2">Open Queue</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-info-subtle text-info"><i class="bi bi-search fs-4"></i></div>
-                    <h5 class="fw-bold">Verify Docs</h5><p class="text-muted small">Audit customer uploaded files.</p>
-                    <a href="#" class="btn btn-info text-white w-100 mt-2">Check Docs</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-primary-subtle text-primary"><i class="bi bi-person-vcard fs-4"></i></div>
-                    <h5 class="fw-bold">Customer Profiles</h5><p class="text-muted small">View detailed applicant history.</p>
-                    <a href="#" class="btn btn-primary w-100 mt-2">Profiles</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-success-subtle text-success"><i class="bi bi-check-circle fs-4"></i></div>
-                    <h5 class="fw-bold">Approvals</h5><p class="text-muted small">Finalize pending applications.</p>
-                    <a href="#" class="btn btn-success w-100 mt-2">Approve</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-danger-subtle text-danger"><i class="bi bi-x-circle fs-4"></i></div>
-                    <h5 class="fw-bold">Rejections</h5><p class="text-muted small">Manage denied loan requests.</p>
-                    <a href="#" class="btn btn-danger w-100 mt-2">Review</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-dark-subtle text-dark"><i class="bi bi-graph-down fs-4"></i></div>
-                    <h5 class="fw-bold">Risk Analytics</h5><p class="text-muted small">Analyze portfolio risk levels.</p>
-                    <a href="#" class="btn btn-dark w-100 mt-2">Reports</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-secondary-subtle text-secondary"><i class="bi bi-envelope fs-4"></i></div>
-                    <h5 class="fw-bold">Communications</h5><p class="text-muted small">Email or notify applicants.</p>
-                    <a href="#" class="btn btn-secondary w-100 mt-2">Send Alerts</a>
-                </div></div></div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-clipboard-check fs-4"></i></div>
+                        <h5 class="card-title">Credit Report</h5>
+                        <p class="description-text">Access external credit scoring tools and risk evaluations.</p>
+                        <a href="${pageContext.request.contextPath}/officer/credit/evaluations" class="btn btn-portal w-100">Open Tools</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-check-circle fs-4"></i></div>
+                        <h5 class="card-title">Decision Queue</h5>
+                        <p class="description-text">Review and process pending loan applications for approval.</p>
+                        <a href="${pageContext.request.contextPath}/officer/approveApplication" class="btn btn-portal w-100">Open Queue</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-x-circle fs-4"></i></div>
+                        <h5 class="card-title">Rejections</h5>
+                        <p class="description-text">View and manage denied loan requests and officer notes.</p>
+                        <a href="${pageContext.request.contextPath}/officer/rejections" class="btn btn-portal w-100">Review Denials</a>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-cash-stack fs-4"></i></div>
+                        <h5 class="card-title">Disbursements</h5>
+                        <p class="description-text">Initiate fund transfers and finalize approved loan contracts.</p>
+                        <a href="${pageContext.request.contextPath}/officer/disburseFunds" class="btn btn-portal w-100">Disburse Funds</a>
+                    </div>
+                </div>
             </c:when>
 
-            <%-- ADMIN VIEW (6 Layouts) --%>
+            <%-- ADMIN VIEW --%>
             <c:when test="${sessionScope.loggedInUser.role == 'ADMIN'}">
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm border-top border-info border-4"><div class="card-body">
-                    <div class="icon-box bg-info-subtle text-info"><i class="bi bi-people-fill fs-4"></i></div>
-                    <h5 class="fw-bold">User Control</h5><p class="text-muted small">Manage system access and roles.</p>
-                    <a href="${pageContext.request.contextPath}/api/admin/users" class="btn btn-info text-white w-100 mt-2">Manage Users</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-danger-subtle text-danger"><i class="bi bi-bank fs-4"></i></div>
-                    <h5 class="fw-bold">Disbursements</h5><p class="text-muted small">Authorize fund releases.</p>
-                    <a href="#" class="btn btn-danger w-100 mt-2">Release Funds</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-success-subtle text-success"><i class="bi bi-gear fs-4"></i></div>
-                    <h5 class="fw-bold">System Config</h5><p class="text-muted small">Interest rates and products.</p>
-                    <a href="#" class="btn btn-success w-100 mt-2">Settings</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-warning-subtle text-warning"><i class="bi bi-shield-shaded fs-4"></i></div>
-                    <h5 class="fw-bold">Security Audit</h5><p class="text-muted small">View system login logs.</p>
-                    <a href="#" class="btn btn-warning w-100 mt-2">View Logs</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-primary-subtle text-primary"><i class="bi bi-database fs-4"></i></div>
-                    <h5 class="fw-bold">Backup</h5><p class="text-muted small">MySQL Database maintenance.</p>
-                    <a href="#" class="btn btn-primary w-100 mt-2">Database</a>
-                </div></div></div>
-                <div class="col-md-4"><div class="card dashboard-card shadow-sm"><div class="card-body">
-                    <div class="icon-box bg-dark-subtle text-dark"><i class="bi bi-bar-chart-line fs-4"></i></div>
-                    <h5 class="fw-bold">Master Analytics</h5><p class="text-muted small">Total system performance.</p>
-                    <a href="#" class="btn btn-dark w-100 mt-2">Dashboard</a>
-                </div></div></div>
+                <div class="col-md-4">
+                    <div class="card dashboard-card p-4">
+                        <div class="icon-box"><i class="bi bi-people-fill fs-4"></i></div>
+                        <h5 class="card-title">User Control</h5>
+                        <p class="description-text">Manage system access, roles, and administrative permissions.</p>
+                        <a href="${pageContext.request.contextPath}/api/admin/users" class="btn btn-portal w-100">Manage Users</a>
+                    </div>
+                </div>
             </c:when>
 
             <c:otherwise>
-                <div class="col-12"><div class="alert alert-danger">Error: Role Mismatch. Role found: [${sessionScope.loggedInUser.role}]</div></div>
+                <div class="col-12"><div class="alert alert-danger">Error: Role Mismatch.</div></div>
             </c:otherwise>
         </c:choose>
     </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
